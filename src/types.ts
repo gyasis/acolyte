@@ -135,6 +135,16 @@ export interface RAGConfig {
   /** Auto-expand the sources footer instead of collapsing it. Default false. */
   sourcesAutoOpen?: boolean;
   /**
+   * Where a clicked source that lives on another page opens:
+   *   'page'     — in this page, replacing it (default; right for a website)
+   *   'external' — in the user's browser (a new tab), never in this page. Use it
+   *                when the widget runs in an embedded view with no way back,
+   *                such as a VS Code webview or an Electron panel.
+   * A host that cancels the `acolyte:navigate` event handles the click itself
+   * in both modes.
+   */
+  sourceLinks?: 'page' | 'external';
+  /**
    * Whether to include passages from OTHER pages of the same site in the
    * retrieval (via the crossPageRAG plugin). For learning / docs sites
    * this is useful — for business / customer-facing chat where you don't

@@ -212,6 +212,7 @@ mount({
     topK: 6,
     scoreFloor: 0,
     showSourceCards: true,                   // 📚 footer under each answer
+    sourceLinks: 'page',                     // 'external' = open sources in the browser (VS Code webview, Electron)
     crossPageReferences: false               // see plugins below
   }
 });
