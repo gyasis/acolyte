@@ -101,4 +101,7 @@ For a PromptChain agent (Setup B):
 - A plugin object needs a `version` field. Without it, Acolyte looks up the `name` as a built-in
   plugin.
 - `rag.showSourceCards: false` hides the sources footer.
+- `rag.sourceLinks: 'external'` opens a clicked source in the user's browser. The default, `'page'`,
+  loads it in the page that holds the widget. In a VS Code webview that replaces the whole app, so set
+  `'external'` there.
 - `rag.auto` is declared in `types.ts` but the widget does not read it. Use `rag.enabled`.

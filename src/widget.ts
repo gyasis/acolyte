@@ -853,7 +853,9 @@ export function createWidget(config: AcolyteConfig): AcolyteHandle {
     // Prefer a host SPA navigation so the widget (its panel, history, and
     // playing audio) persists across pages; hard-load only if unhandled.
     if (url && !sameDoc(url)) {
-      if (!requestHostNav(url, meta)) window.location.href = url;
+      if (requestHostNav(url, meta)) return;
+      if (cfg.rag?.sourceLinks === 'external') openExternal(url);
+      else window.location.href = url;
       return;
     }
     const sid = hit.passage.sectionId;
@@ -870,6 +872,15 @@ export function createWidget(config: AcolyteConfig): AcolyteHandle {
     setTimeout(() => target.classList.remove('acolyte-src-flash'), 1600);
   }
 
+  /** Open `url` outside this page. A clicked link, not window.open: VS Code
+   *  webviews block window.open but hand link clicks to the system browser. */
+  function openExternal(url: string): void {
+    const a = el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }) as HTMLAnchorElement;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
   /** True if `url` refers to the page the widget is mounted in (anchors
    *  count as same-doc). */
   function sameDoc(url: string): boolean {
@@ -880,10 +891,12 @@ export function createWidget(config: AcolyteConfig): AcolyteHandle {
   }
 
   /** Compact label for the page a cross-page citation came from.
-   *  /modules/05-optimizers.html → "Module 5 — Optimizers" */
+   *  /modules/05-optimizers.html → "Module 5 — Optimizers". With external
+   *  source links, another site is named by its host: youtube.com, not "Watch". */
   function prettyOrigin(url: string): string {
     try {
       const u = new URL(url, window.location.href);
+      if (cfg.rag?.sourceLinks === 'external' && u.origin !== window.location.origin && u.hostname) return u.hostname.replace(/^www\./, '');
       const last = u.pathname.split('/').filter(Boolean).pop() ?? '';
       const stem = last.replace(/\.html?$/i, '').replace(/^\d+[-_]/, m => `Module ${m.replace(/[^0-9]/g, '')} — `);
       return stem.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) || last;
